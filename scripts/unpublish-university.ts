@@ -207,6 +207,7 @@ async function main() {
     ],
     {
       scope: "catalog",
+      withdrawn: true,
       slugs: publishedPrograms.map((program) => program.slug),
       paths: [
         `/university/${university.slug}`,

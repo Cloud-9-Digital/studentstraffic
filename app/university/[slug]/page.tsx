@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { connection } from "next/server";
+import { notFound, redirect } from "next/navigation";
 import { cache, Suspense } from "react";
 
-import { MissingPage } from "@/components/shared/missing-page";
 import { JsonLd } from "@/components/shared/json-ld";
 import { CardCarousel, CarouselItem } from "@/components/site/card-carousel";
 import { ComparisonCard } from "@/components/site/comparison-card";
@@ -61,17 +59,15 @@ import {
 import { parseUniversitySlug } from "@/lib/university-sections";
 import { ensureNonEmptyStaticParams } from "@/lib/static-params";
 
-// Cap build-time enumeration so build times stay bounded as the catalog grows —
-// this project uses Cache Components, where slugs outside generateStaticParams
-// already render on-demand by default (dynamicParams isn't available under
-// cacheComponents) and get cached by the existing cacheLife("hours")/cacheTag()
-// machinery below.
-// 34 published universities are featured. This modest buffer keeps the
-// static build bounded while covering all featured pages plus newly promoted
-// entries awaiting the next publish.
+// Prebuild featured pages. Newly published slugs generate a complete static
+// response on first access, including metadata and the correct 404 status.
+export const ensureStatic = "navigation";
 const MAX_STATIC_UNIVERSITY_PARAMS = 40;
 
 export async function generateStaticParams() {
+  // The Lightsail build database deliberately excludes peer and review records.
+  // Generate real URLs on the serving instance, where their public sections exist.
+  if (process.env.LIGHTSAIL_STANDALONE === "1") return [{ slug: "__catalog-fallback__" }];
   const capped = await getPublishedUniversityParams(
     MAX_STATIC_UNIVERSITY_PARAMS,
   );
@@ -169,7 +165,6 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  await connection();
   const { slug: rawSlug } = await params;
   const { universitySlug: slug, section } = parseUniversitySlug(rawSlug);
   const { university, country, programs } = await getUniversityPageData(slug);
@@ -200,14 +195,6 @@ export default async function UniversityDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  // Universities are published continuously between deployments, and only a small
-  // subset is enumerated by generateStaticParams. Without a request boundary,
-  // every slug outside that subset is served the build-time fallback shell,
-  // which renders "not found" (this took the whole catalogue offline on
-  // 2026-09-09). connection() keeps the render per request while every
-  // database read below stays behind the long-lived "use cache" layer, so
-  // Neon is not queried per request.
-  await connection();
   const { slug: rawSlug } = await params;
 
   await redirectLegacySectionUrl(rawSlug);
@@ -216,7 +203,7 @@ export default async function UniversityDetailPage({
 
   const { university, programs, country } = await getUniversityPageData(slug);
 
-  if (!university || !country) return <MissingPage />;
+  if (!university || !country) notFound();
 
   const primaryProgram = selectFlagshipProgram(programs);
   const coverImage = getUniversityCoverImage(university);

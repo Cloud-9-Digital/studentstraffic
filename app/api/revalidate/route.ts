@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { catalogDetailPaths } from "@/lib/catalog-refresh-paths";
 import { env } from "@/lib/env";
 
 type RevalidateRequest = {
@@ -208,6 +209,8 @@ export async function POST(request: NextRequest) {
       tags.add(`program:${slug}`);
       staticPaths.add(`/${slug}`);
     }
+
+    for (const path of catalogDetailPaths(tags, slugs)) staticPaths.add(path);
 
     const countrySlugs = new Set<string>();
 

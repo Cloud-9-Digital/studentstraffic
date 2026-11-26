@@ -5,10 +5,7 @@ import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { Country } from "react-phone-number-input";
 
-import {
-  type LeadFormState,
-  submitLeadAction,
-} from "@/app/_actions/submit-lead";
+import type { LeadFormState } from "@/app/_actions/submit-lead";
 import { useNavCountries } from "@/components/app/nav-countries-client-provider";
 import { useNavCourses } from "@/components/app/nav-courses-client-provider";
 import { syncLeadTrackingFields } from "@/components/site/lead-tracking";
@@ -21,6 +18,27 @@ import { PhoneInputField } from "@/components/ui/phone-input";
 import { useResidenceCountry } from "@/components/site/use-residence-country";
 import { trackLeadFormSubmit } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+
+// The URL is stable across builds, including when Cloudflare serves older HTML.
+async function submitCounsellingForm(_previous: LeadFormState, data: FormData): Promise<LeadFormState> {
+  const body = new URLSearchParams();
+  for (const [key, value] of data) {
+    if (typeof value === "string") body.append(key, value);
+  }
+  try {
+    const response = await fetch("/api/leads/counselling", { method: "POST", body });
+    const result = await response.json() as LeadFormState & { redirectTo?: string };
+    if (response.ok && result.redirectTo?.startsWith("/thank-you?")) {
+      window.location.assign(result.redirectTo);
+    }
+    if (!response.ok && !result.error) {
+      return { error: "We could not confirm your submission. Please try again." };
+    }
+    return result;
+  } catch {
+    return { error: "We could not confirm your submission. Please check your connection." };
+  }
+}
 
 const INDIAN_STATES = [
   "Andhra Pradesh",
@@ -149,7 +167,7 @@ export function LeadForm({
   children,
 }: LeadFormProps) {
   const [state, formAction, isPending] = useActionState(
-    submitLeadAction,
+    submitCounsellingForm,
     initialState
   );
   const onSuccessRef = useRef(onSuccess);

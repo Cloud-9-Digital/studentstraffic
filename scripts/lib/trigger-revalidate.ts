@@ -1,3 +1,4 @@
+import { refreshPublishedPages } from "./refresh-published-pages";
 import { env } from "@/lib/env";
 
 /**
@@ -18,6 +19,7 @@ type RevalidateOptions = {
   scope: "blog" | "catalog" | "guide" | "exact";
   slugs?: string[];
   paths?: string[];
+  withdrawn?: boolean;
 };
 
 // These tags regenerate the entire catalogue against Neon (2026-09-09 outage).
@@ -48,27 +50,22 @@ export async function triggerRevalidate(
     return;
   }
 
-  const endpoint = new URL("/api/revalidate", env.siteUrl);
-  endpoint.searchParams.set("scope", options.scope);
-  for (const tag of tags) endpoint.searchParams.append("tag", tag);
-  for (const slug of options.slugs ?? []) endpoint.searchParams.append("slug", slug);
-  for (const path of options.paths ?? []) endpoint.searchParams.append("path", path);
+  const site = new URL(env.siteUrl);
+  const endpoint = new URL("/api/revalidate", site);
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.revalidateSecret}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ scope: options.scope, tag: tags, slug: options.slugs, path: options.paths }),
+  });
+  if (!response.ok) throw new Error(`Cache revalidation failed: HTTP ${response.status}.`);
 
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${env.revalidateSecret}` },
-    });
-
-    if (!response.ok) {
-      console.warn(`Cache revalidation request failed: ${response.status} ${await response.text()}`);
-      return;
-    }
-
-    console.log(
-      `Revalidated ${tags.length} cache tag(s), ${options.slugs?.length ?? 0} slug(s), and ${options.paths?.length ?? 0} path(s).`,
-    );
-  } catch (error) {
-    console.warn("Cache revalidation request errored:", error);
+  if (options.scope === "catalog") {
+    const result = await response.json() as { staticPaths: string[] };
+    const warm = [...new Set([
+      ...(options.slugs ?? []).map(slug => "/" + slug),
+      ...(options.paths ?? []).filter(path => path.startsWith("/university/")),
+    ])];
+    await refreshPublishedPages(result.staticPaths, warm, !!options.withdrawn, site);
   }
+  console.log(`Revalidated ${tags.length} cache tags for ${options.scope}.`);
 }

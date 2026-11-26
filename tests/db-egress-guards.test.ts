@@ -212,7 +212,6 @@ test("catalogue detail pages resolve slugs at request time behind cached data re
   const pages = await Promise.all([
     readProjectFile("app/countries/[slug]/page.tsx"),
     readProjectFile("app/courses/[slug]/page.tsx"),
-    readProjectFile("app/university/[slug]/page.tsx"),
     readProjectFile("app/cities/[slug]/page.tsx"),
     readProjectFile("app/blog/[slug]/page.tsx"),
   ]);
@@ -224,9 +223,16 @@ test("catalogue detail pages resolve slugs at request time behind cached data re
 
   // The boundary must not push database reads to per-request: every
   // catalogue detail page keeps its data behind "use cache".
-  for (const source of pages.slice(0, 3)) {
+  for (const source of pages.slice(0, 2)) {
     assert.match(source, /"use cache/);
   }
+});
+
+test("unlisted university slugs generate a full static response", async () => {
+  const source = await readProjectFile("app/university/[slug]/page.tsx");
+  assert.match(source, /export const ensureStatic = "navigation"/);
+  assert.match(source, /if \(!university \|\| !country\) notFound\(\)/);
+  assert.doesNotMatch(source, /await connection\(\)/);
 });
 
 test("catalogue publishes never flush the whole catalogue", async () => {

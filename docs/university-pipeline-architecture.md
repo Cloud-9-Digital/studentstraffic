@@ -20,6 +20,31 @@ Read this before touching university/program data (schema, seed scripts, or the
 research-and-publish pipeline) instead of re-deriving it from source each time.
 Keep it current — see "Keeping this doc current" at the bottom.
 
+## Published HTML and counselling submissions
+
+University and programme details use Next.js static navigation output. Lightsail's build export excludes peer and review records. University detail pages
+therefore render on the serving instance during publication warming or first access.
+Builds with the full database may also pre-render featured universities. A missing slug returns HTTP 404. Peer login state is resolved in the
+browser so public university HTML can be shared. The counselling form submits to the
+same-origin `POST /api/leads/counselling`. The response is private and the lead write, receipt,
+brochure access and delivery queue run on the application server.
+
+The catalogue publisher revalidates entity data and the affected main and section URLs,
+then requests the changed canonical detail pages. The withdrawal script expects 404 for
+these requests. A failed refresh after a committed content update is a publication error.
+Retry the cache step with the same tags, slugs and paths. Existing content need not be
+written again.
+
+Publishers can set `CATALOG_WARM_ORIGIN` to the trusted origin gateway accessible from
+the publishing host. With `CATALOG_CLOUDFLARE_ZONE_ID` and `CATALOG_CLOUDFLARE_PURGE_TOKEN`
+(the zone's Cache Purge permission), publishing renders at that gateway, purges the
+affected public URLs, then fetches the canonical pages through the CDN. Store the token
+in the publisher environment. Without the purge settings, existing edge copies age out
+under the configured edge TTL. The public fetch warms the edge location serving that
+request. Enable long edge TTLs only for public HTML whose edit, withdrawal and release
+paths all invalidate it. Keep session responses, form submissions and Next.js navigation
+payloads outside the HTML cache.
+
 ## Data model (`lib/db/schema.ts`)
 
 - **`countries`** — one row per country (slug, name).

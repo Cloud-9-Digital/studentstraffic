@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { isHostedAttachment } from "@/lib/attachment-links";
 import { useRouter } from "next/navigation";
@@ -368,7 +369,7 @@ function PeerProfileDialog({
 
 export function StudentCard({
   peer,
-  isLoggedIn = false,
+  isLoggedIn: initialLoginState,
   voiceCallsEnabled = false,
   autoOpen = false,
 }: {
@@ -377,6 +378,8 @@ export function StudentCard({
   voiceCallsEnabled?: boolean;
   autoOpen?: boolean;
 }) {
+  const { data: session } = useSession();
+  const isLoggedIn = initialLoginState ?? !!session?.user;
   const router = useRouter();
   const [profileOpen, setProfileOpen] = useState(autoOpen);
   const firstName = peer.fullName.split(" ")[0];
