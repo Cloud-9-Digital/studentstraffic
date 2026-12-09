@@ -38,6 +38,7 @@ export type MetadataProgram = {
 };
 
 export type MetadataUniversity = {
+  slug?: string;
   name: string;
   city: string;
   faq?: { question: string; answer: string }[];
@@ -650,7 +651,7 @@ export function buildProgramMetadata(input: {
   const course = displayLabel
     ? formatProgramDisplayName(displayLabel)
     : program.course.shortName;
-  const city = programCampusCity(university.slug, program.offering.slug) ?? university.city;
+  const city = programCampusCity(university.slug ?? "", program.offering.slug) ?? university.city;
   const loc = locationLabel({ ...university, city }, country);
   const feeText = flagshipFeeText(program, country);
   const spec = PROGRAM_TITLE_SPECS[section ?? "default"];
