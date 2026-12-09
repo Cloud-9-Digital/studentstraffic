@@ -54,6 +54,7 @@ import {
 import { getProgramMarkdownHref } from "@/lib/agent-markdown";
 import { buildIndexableMetadata, buildNotFoundMetadata } from "@/lib/metadata";
 import { buildProgramMetadata } from "@/lib/university-metadata";
+import { programCampusCity } from "@/lib/program-campus";
 import { formatProgramDisplayName, getProgramDisplayLabel } from "@/lib/program-variant";
 import {
   getLandingPageBySlug,
@@ -1308,6 +1309,7 @@ async function ProgramPageRoute({
   displayLabel,
 }: NonNullable<Awaited<ReturnType<typeof getProgramPageData>>>) {
   const programName = formatProgramDisplayName(displayLabel);
+  const programCity = programCampusCity(university.slug, programSlug) ?? university.city;
   const coverImage = getUniversityCoverImage(university);
   const pageReviewedAt = university.lastVerifiedAt || catalogReviewedAt;
   const authorSlug = getUniversityAuthorSlug(university.slug);
@@ -1341,7 +1343,7 @@ async function ProgramPageRoute({
     getWebPageStructuredData({
       path,
       name: `${programName} at ${university.name}`,
-      description: `${programName} fees, admissions, eligibility, academics and recognition at ${university.name}, ${university.city}.`,
+      description: `${programName} fees, admissions, eligibility, academics and recognition at ${university.name}, ${programCity}.`,
       aboutIds: [
         countryStructuredData["@id"],
         universityStructuredData["@id"],
@@ -1355,7 +1357,7 @@ async function ProgramPageRoute({
     getArticleStructuredData({
       path,
       headline: `${programName} at ${university.name}`,
-      description: `${programName} fees, admissions, eligibility, academics and recognition at ${university.name}, ${university.city}.`,
+      description: `${programName} fees, admissions, eligibility, academics and recognition at ${university.name}, ${programCity}.`,
       datePublished: pageReviewedAt,
       dateModified: pageReviewedAt,
       image: coverImage?.url,

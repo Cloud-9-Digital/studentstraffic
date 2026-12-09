@@ -5,6 +5,7 @@ import {
   formatProgramDisplayName,
   type ProgramDisplayLabel,
 } from "@/lib/program-variant";
+import { programCampusCity } from "@/lib/program-campus";
 import { formatCurrencyAmount, formatProgramAnnualFee, hasRenderableProgramFee } from "@/lib/utils";
 
 /**
@@ -649,7 +650,8 @@ export function buildProgramMetadata(input: {
   const course = displayLabel
     ? formatProgramDisplayName(displayLabel)
     : program.course.shortName;
-  const loc = locationLabel(university, country);
+  const city = programCampusCity(university.slug, program.offering.slug) ?? university.city;
+  const loc = locationLabel({ ...university, city }, country);
   const feeText = flagshipFeeText(program, country);
   const spec = PROGRAM_TITLE_SPECS[section ?? "default"];
   const title = fitProgramTitle({
@@ -718,7 +720,7 @@ export function buildProgramMetadata(input: {
   const keywordCourse = displayLabel?.courseLabel ?? program.course.shortName;
   const keywords = [
     `${keywordCourse} at ${university.name}`,
-    `${keywordCourse} in ${university.city}`,
+    `${keywordCourse} in ${city}`,
     `${university.name} ${keywordCourse} fees`,
     `${university.name} admission`,
     country ? `${keywordCourse} in ${country.name} for Indian students` : undefined,

@@ -26,9 +26,11 @@ import { SectionLabel } from "./shared";
 export function UniversityAcademicsSection({
   university,
   primaryProgram,
+  includeUniversityTraining = true,
 }: {
   university: University;
   primaryProgram: FinderProgram;
+  includeUniversityTraining?: boolean;
 }) {
   const hasAnyCostData = primaryProgram.offering.yearlyCostBreakdown.some(
     (year) =>
@@ -208,64 +210,68 @@ export function UniversityAcademicsSection({
       </div>
 
       {/* ── Clinical & support (medical) / Training & support (other streams) ── */}
-      <div className="rounded-2xl border border-border bg-card overflow-hidden">
-        <div className="border-b border-border bg-muted/30 px-6 py-3">
-          <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-            {supportSectionLabel}
-          </p>
-        </div>
-        <div className="divide-y divide-border/50">
-          <div className="flex gap-4 px-6 py-4">
-            <PracticalExposureIcon className="mt-0.5 size-4 shrink-0 text-accent" />
-            <div>
-              <p className="text-sm font-semibold text-foreground">
-                {practicalExposureLabel}
-              </p>
-              <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                {university.practicalExposure}
-              </p>
-            </div>
+      {(includeUniversityTraining || primaryProgram.offering.professionalExamSupport.length > 0) && (
+        <div className="rounded-2xl border border-border bg-card overflow-hidden">
+          <div className="border-b border-border bg-muted/30 px-6 py-3">
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              {supportSectionLabel}
+            </p>
           </div>
-
-          {university.industryPartners.length > 0 && (
-            <div className="flex gap-4 px-6 py-4">
-              <PracticalPartnersIcon className="mt-0.5 size-4 shrink-0 text-accent" />
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  {practicalPartnersLabel}
-                </p>
-                <ul className="mt-2 space-y-1.5">
-                  {university.industryPartners.map((h) => (
-                    <li key={h} className="flex items-start gap-2 text-sm leading-6 text-muted-foreground">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/40" />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
+          <div className="divide-y divide-border/50">
+            {includeUniversityTraining && (
+              <div className="flex gap-4 px-6 py-4">
+                <PracticalExposureIcon className="mt-0.5 size-4 shrink-0 text-accent" />
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    {practicalExposureLabel}
+                  </p>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                    {university.practicalExposure}
+                  </p>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {primaryProgram.offering.professionalExamSupport.length > 0 && (
-            <div className="flex gap-4 px-6 py-4">
-              <GraduationCap className="mt-0.5 size-4 shrink-0 text-accent" />
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  Licensing &amp; exam support
-                </p>
-                <ul className="mt-2 space-y-1.5">
-                  {primaryProgram.offering.professionalExamSupport.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-sm leading-6 text-muted-foreground">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/40" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+            {includeUniversityTraining && university.industryPartners.length > 0 && (
+              <div className="flex gap-4 px-6 py-4">
+                <PracticalPartnersIcon className="mt-0.5 size-4 shrink-0 text-accent" />
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    {practicalPartnersLabel}
+                  </p>
+                  <ul className="mt-2 space-y-1.5">
+                    {university.industryPartners.map((h) => (
+                      <li key={h} className="flex items-start gap-2 text-sm leading-6 text-muted-foreground">
+                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/40" />
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+
+            {primaryProgram.offering.professionalExamSupport.length > 0 && (
+              <div className="flex gap-4 px-6 py-4">
+                <GraduationCap className="mt-0.5 size-4 shrink-0 text-accent" />
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    Licensing &amp; exam support
+                  </p>
+                  <ul className="mt-2 space-y-1.5">
+                    {primaryProgram.offering.professionalExamSupport.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-sm leading-6 text-muted-foreground">
+                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/40" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

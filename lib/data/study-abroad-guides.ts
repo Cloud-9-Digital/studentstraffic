@@ -3167,7 +3167,7 @@ export const studyAbroadGuides = {
             {
               title: "Exam date and registration",
               body:
-                "Held annually in mid-September. For 2025–26 intake the exam was September 17, 2024. The 2026–27 exam date is expected mid-September 2026. Registration opens several months before the exam — check MIUR and Cambridge Assessment websites for exact dates.",
+                "The 2026–27 exam was held on 29 September 2026. Check the Italian Ministry of University and Research (MUR) and Universitaly for the next cycle’s dates and registration instructions.",
             },
           ],
         },
@@ -3239,10 +3239,10 @@ export const studyAbroadGuides = {
         {
           title: "How to prepare for IMAT as an Indian student",
           bullets: [
-            "Start preparation 6–9 months before the September exam date. A 3-month preparation window is sufficient only for students who are already strong across all 5 sections.",
+            "Start preparation 6–9 months before the exam. A 3-month preparation window is sufficient only for students who are already strong across all 5 sections.",
             "Use official IMAT past papers (available from Cambridge Assessment and MIUR). Do at least 5–6 full timed past paper sittings before the actual exam.",
             "Do not neglect logical reasoning. Most Indian students spend 90% of preparation time on biology and chemistry — and then lose 3–5 marks on LR through insufficient practice.",
-            "Negative marking is real. Do not attempt a question unless you can eliminate at least 2 of the 5 options. Random guessing across 10 questions costs you 4 marks on net even if you happen to get 3 right.",
+            "Incorrect answers lose marks. For example, three correct and seven incorrect answers score +1.7 marks: (3 × 1.5) − (7 × 0.4). Leaving a question blank scores zero.",
             "Simulate real exam conditions: 100 minutes, no breaks, no calculator. Time management across sections is a skill that needs practice.",
           ],
         },

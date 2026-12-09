@@ -6,6 +6,7 @@ import type {
 } from "@/lib/data/regulatory-advisories";
 import type { Country, FinderProgram, University } from "@/lib/data/types";
 import type { ProgramSection } from "@/lib/university-sections";
+import { programCampusCity } from "@/lib/program-campus";
 import { getDisplayedReportedFeeQuote, getPrimaryProgramFee, hasRenderableProgramDisplayFee } from "@/lib/utils";
 
 import { UniversityAcademicsSection } from "./academics-section";
@@ -48,6 +49,7 @@ export function ProgramSectionShell({
   author?: Author | null;
   programDisplayName?: string;
 }) {
+  const campusCity = programCampusCity(university.slug, programSlug);
   const content = initialSection === "admissions"
     ? (
         <UniversityAdmissionsSection
@@ -83,7 +85,11 @@ export function ProgramSectionShell({
                 primaryProgram={program}
               />
             )
-          : <UniversityAcademicsSection university={university} primaryProgram={program} />;
+          : <UniversityAcademicsSection
+                university={university}
+                primaryProgram={program}
+                includeUniversityTraining={!campusCity}
+              />;
   const primaryFee = getPrimaryProgramFee(program.offering, country.slug);
 
   return (
@@ -95,7 +101,7 @@ export function ProgramSectionShell({
       courseSlug={program.course.slug}
       universityName={university.name}
       universitySlug={university.slug}
-      universityCity={university.city}
+      universityCity={campusCity ?? university.city}
       universityType={university.type}
       countryName={country.name}
       countrySlug={country.slug}

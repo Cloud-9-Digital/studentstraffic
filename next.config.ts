@@ -115,6 +115,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        // Preserve the old B.F.Sc. recognition URL after the slug punctuation changed.
+        source: "/tnjfu-bf-sc-bachelor-of-fisheries-science-recognition",
+        destination: "/tnjfu-b-f-sc-bachelor-of-fisheries-science-recognition",
+        permanent: true,
+      },
+      {
         source: "/universities/:slug([^/]+)",
         destination: "/university/:slug",
         permanent: true,

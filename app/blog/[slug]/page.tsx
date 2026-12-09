@@ -11,6 +11,7 @@ import { MarkdownContent } from "@/components/site/markdown-content";
 import { TableOfContents } from "@/components/blog/table-of-contents";
 import { absoluteUrl, buildNotFoundMetadata, getOgImageUrl } from "@/lib/metadata";
 import { buildLinkRules, linkifyMarkdown } from "@/lib/blog-autolinks";
+import { blogPageTitle } from "@/lib/blog-page-title";
 import { ReadingProgress } from "@/components/blog/reading-progress";
 import {
   contentAuthorName,
@@ -187,7 +188,7 @@ export async function generateMetadata({
     : [{ url: ogImage, width: 1200, height: 630, alt: title }];
 
   return {
-    title: { absolute: `${title} | Students Traffic` },
+    title: { absolute: blogPageTitle(title) },
     description,
     authors: [{ name: author.name, url: absoluteUrl(author.path) }],
     alternates: { canonical: canonicalUrl },
