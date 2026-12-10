@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { getIpAddress } from "@/app/_actions/form-helpers";
 import { shortlistUniversities } from "@/lib/chatbot/actions";
 import { isChatbotConfigured } from "@/lib/chatbot/config";
+import { isTrustedBrowserRequest } from "@/lib/chatbot/request-origin";
 import {
   miraRequestSchema,
   runMiraTurn,
@@ -26,26 +27,6 @@ import { getTrackingSnapshot } from "@/lib/tracking";
 
 export const maxDuration = 60;
 
-const BOT_USER_AGENT_PATTERN =
-  /bot|crawl|crawler|spider|slurp|preview|facebookexternalhit|telegram|discord|linkedinbot|google-extended|headless/i;
-
-function isTrustedBrowserRequest(request: Request) {
-  const userAgent = request.headers.get("user-agent") ?? "";
-
-  if (!userAgent || BOT_USER_AGENT_PATTERN.test(userAgent)) {
-    return false;
-  }
-
-  const origin = request.headers.get("origin");
-  if (!origin) return false;
-
-  try {
-    return new URL(origin).origin === new URL(request.url).origin;
-  } catch {
-    return false;
-  }
-}
-
 function errorResponse(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
@@ -55,7 +36,12 @@ export async function POST(request: Request) {
 
   // A crawler is turned away whether or not the assistant is configured, and
   // learns nothing about how it is configured.
-  if (!isTrustedBrowserRequest(request)) {
+  // A standalone server can expose its loopback listener in request.url.
+  // Compare production browser requests with the configured public site URL.
+  const siteUrl = process.env.NODE_ENV === "production"
+    ? process.env.NEXT_PUBLIC_SITE_URL
+    : request.url;
+  if (!isTrustedBrowserRequest(request, siteUrl)) {
     return errorResponse("Request blocked.", 403);
   }
 
