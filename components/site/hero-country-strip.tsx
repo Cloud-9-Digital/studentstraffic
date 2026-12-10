@@ -49,6 +49,7 @@ function DestinationCard({
 }: (typeof FEATURED_DESTINATIONS)[number] & { priority?: boolean }) {
   return (
     <Link
+      prefetch={false}
       href={getCountryHref(slug)}
       className="group relative block aspect-[4/3] shrink-0 self-stretch overflow-hidden rounded-xl shadow-sm ring-1 ring-black/5"
     >
@@ -70,6 +71,7 @@ function DestinationCard({
 function DestinationPill({ slug, name, isoCode }: (typeof FEATURED_DESTINATIONS)[number]) {
   return (
     <Link
+      prefetch={false}
       href={getCountryHref(slug)}
       className="flex shrink-0 items-center gap-1.5 self-center rounded-full border border-border bg-white px-3 py-1.5 shadow-sm"
     >

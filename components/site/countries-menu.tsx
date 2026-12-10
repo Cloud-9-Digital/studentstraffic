@@ -147,6 +147,7 @@ function CountryListItem({
   return (
     <li className="break-inside-avoid">
       <Link
+        prefetch={false}
         href={country.href}
         onClick={onSelect}
         className="group flex min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-foreground outline-none transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:bg-primary/[0.06] focus-visible:ring-2 focus-visible:ring-primary/30"
@@ -177,6 +178,7 @@ function CountriesEmptyState({
         Browse every country we cover, with fees, universities and admission guides.
       </p>
       <Link
+        prefetch={false}
         href="/countries"
         onClick={onSelect}
         className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
@@ -373,6 +375,7 @@ export function DesktopCountriesMenu({
                   {model.popular.map((country) => (
                     <li key={country.slug}>
                       <Link
+                        prefetch={false}
                         href={country.href}
                         onClick={onClose}
                         className="group relative flex h-full items-center gap-3 rounded-2xl border border-border bg-white p-3 outline-none transition-[border-color,box-shadow,translate] hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md focus-visible:border-primary/40 focus-visible:ring-3 focus-visible:ring-primary/15 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
@@ -402,6 +405,7 @@ export function DesktopCountriesMenu({
                       {model.mbbs.map((country) => (
                         <li key={country.slug}>
                           <Link
+                            prefetch={false}
                             href={country.href}
                             onClick={onClose}
                             className="inline-flex items-center gap-2 rounded-full border border-border bg-white py-1 pl-1.5 pr-3 text-sm font-medium text-foreground outline-none transition-colors hover:border-accent/30 hover:bg-accent/[0.05] hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/30"
@@ -464,6 +468,7 @@ export function DesktopCountriesMenu({
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <Link
+              prefetch={false}
               href="/compare"
               onClick={onClose}
               className="rounded-xl px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-primary/8 hover:text-primary"
@@ -471,6 +476,7 @@ export function DesktopCountriesMenu({
               Compare destinations
             </Link>
             <Link
+              prefetch={false}
               href="/countries"
               onClick={onClose}
               className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/8"
@@ -497,6 +503,7 @@ function MobileCountryRow({
   return (
     <li>
       <Link
+        prefetch={false}
         href={country.href}
         onClick={(event) => onLinkClick(event, country.href)}
         className="flex min-w-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-primary/5 active:bg-primary/8"
@@ -556,6 +563,7 @@ export function CountriesMobilePanel({
               {model.popular.map((country) => (
                 <li key={country.slug} className="max-w-full">
                   <Link
+                    prefetch={false}
                     href={country.href}
                     onClick={(event) => handleLinkClick(event, country.href)}
                     className="inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-white py-1.5 pl-1.5 pr-3 text-sm font-medium text-foreground transition-colors active:bg-primary/8"
@@ -588,6 +596,7 @@ export function CountriesMobilePanel({
               {model.mbbs.map((country) => (
                 <li key={country.slug} className="max-w-full">
                   <Link
+                    prefetch={false}
                     href={country.href}
                     onClick={(event) => handleLinkClick(event, country.href)}
                     className="inline-flex max-w-full items-center gap-2 rounded-full border border-accent/20 bg-accent/[0.04] py-1.5 pl-1.5 pr-3 text-sm font-medium text-foreground transition-colors active:bg-accent/10"
@@ -649,6 +658,7 @@ export function CountriesMobilePanel({
             ].map((link) => (
               <li key={link.href}>
                 <Link
+                  prefetch={false}
                   href={link.href}
                   onClick={(event) => handleLinkClick(event, link.href)}
                   className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors active:bg-primary/8"
