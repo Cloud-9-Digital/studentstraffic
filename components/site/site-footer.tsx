@@ -155,6 +155,7 @@ export function SiteFooter() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    prefetch={false}
                     className="text-sm text-white/80 transition-colors hover:text-white"
                   >
                     {item.label}
@@ -179,6 +180,7 @@ export function SiteFooter() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    prefetch={false}
                     className="text-sm text-white/80 transition-colors hover:text-white"
                   >
                     {item.label}
@@ -206,6 +208,7 @@ export function SiteFooter() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    prefetch={false}
                     className="text-sm text-white/80 transition-colors hover:text-white"
                   >
                     {item.label}
@@ -229,6 +232,7 @@ export function SiteFooter() {
                   <span key={destination.href} className="flex items-center">
                     <Link
                       href={destination.href}
+                      prefetch={false}
                       className="text-sm text-white/65 transition-colors hover:text-white"
                     >
                       {destination.name}
@@ -250,6 +254,7 @@ export function SiteFooter() {
                   <span key={course.href} className="flex items-center">
                     <Link
                       href={course.href}
+                      prefetch={false}
                       className="text-sm text-white/65 transition-colors hover:text-white"
                     >
                       {course.name}
@@ -272,13 +277,13 @@ export function SiteFooter() {
             © {siteConfig.copyrightYear} Students Traffic, operated by {siteConfig.operator}. All rights reserved.
           </p>
           <div className="flex gap-5 text-xs text-white/50">
-            <Link href="/privacy" className="transition-colors hover:text-white/80">
+            <Link prefetch={false} href="/privacy" className="transition-colors hover:text-white/80">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="transition-colors hover:text-white/80">
+            <Link prefetch={false} href="/terms" className="transition-colors hover:text-white/80">
               Terms of Service
             </Link>
-            <Link href="/sitemap.xml" className="transition-colors hover:text-white/80">
+            <Link prefetch={false} href="/sitemap.xml" className="transition-colors hover:text-white/80">
               Sitemap
             </Link>
           </div>

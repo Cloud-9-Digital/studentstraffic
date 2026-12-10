@@ -105,7 +105,12 @@ request() {
   curl -sS --max-time 12 -H 'Host: www.studentstraffic.com' -H 'X-Forwarded-Proto: https' "$@" \
     "http://127.0.0.1:$target$path"
 }
-request "$port" / --fail | python3 -c 'import sys; x=sys.stdin.read(); assert "<h1" in x and "https://www.studentstraffic.com" in x'
+request "$port" / --fail | python3 -c 'import sys; x=sys.stdin.read(); assert "<h1" in x and "https://www.studentstraffic.com" in x and x.rstrip().endswith("</html>")'
+test "$(request "$port" /api/health --fail)" = ok
+for country in china russia; do
+  request "$port" "/countries/$country" --fail | python3 -c 'import sys; x=sys.stdin.read(); assert "<h1" in x and x.rstrip().endswith("</html>")'
+done
+test "$(request "$port" /countries/st-release-smoke-nonexistent-e65428 -o /dev/null -w '%{http_code}')" = 404
 request "$port" '/api/finder?view=cards&country=georgia' --fail |
   python3 -c 'import json,sys; assert json.load(sys.stdin)["programs"]'
 test "$(request "$port" /st-release-smoke-nonexistent-e65428 -o /dev/null -w '%{http_code}')" = 404

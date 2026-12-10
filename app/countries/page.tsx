@@ -114,6 +114,7 @@ export default async function CountriesPage() {
 
               return (
                 <Link
+                  prefetch={false}
                   key={country.slug}
                   href={getCountryHref(country.slug)}
                   className={cn(

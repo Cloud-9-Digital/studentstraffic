@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
-import { connection } from "next/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { unstable_cache } from "next/cache";
 import { BookOpen, ChevronRight } from "lucide-react";
 
-import { MissingPage } from "@/components/shared/missing-page";
 import { JsonLd } from "@/components/shared/json-ld";
 import { CountryAccommodationSection } from "@/components/site/country/country-accommodation-section";
 import { CountryCostSection, CountryCurrencySection } from "@/components/site/country/country-cost-section";
@@ -42,7 +41,7 @@ import { and, eq, ilike } from "drizzle-orm";
 import { getDb } from "@/lib/db/server";
 import { blogPosts } from "@/lib/db/schema";
 import { getBudgetGuideSummaries } from "@/lib/discovery-pages";
-import { buildIndexableMetadata, buildNotFoundMetadata } from "@/lib/metadata";
+import { buildIndexableMetadata } from "@/lib/metadata";
 import {
   getArticleStructuredData,
   getBreadcrumbStructuredData,
@@ -69,7 +68,13 @@ import { ensureNonEmptyStaticParams } from "@/lib/static-params";
 // treatment instead of showing an unrelated stock photo (see AGENTS.md image
 // rules: no generic/irrelevant imagery on the hero).
 const GENERIC_COUNTRY_HERO_IMAGE_URL = "/images/home/country-options.jpg";
+export const ensureStatic = "navigation";
+
 export async function generateStaticParams() {
+  // The release build omits parts of the live public catalogue. Render real
+  // country pages on the serving instance, including slugs published later.
+  if (process.env.LIGHTSAIL_STANDALONE === "1") return [{ slug: "__country-fallback__" }];
+
   const countries = await getCountries();
   return ensureNonEmptyStaticParams(
     countries.map((country) => ({ slug: country.slug })),
@@ -80,7 +85,7 @@ export async function generateStaticParams() {
 async function getCountryPageData(slug: string) {
   "use cache";
 
-  cacheLife("catalog");
+  cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
   cacheTag("catalog");
   cacheTag("countries");
   cacheTag(`country:${slug}`);
@@ -113,13 +118,10 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  await connection();
   const { slug } = await params;
   const country = await getCountryBySlug(slug);
 
-  if (!country) {
-    return buildNotFoundMetadata("Country Not Found");
-  }
+  if (!country) notFound();
 
   // Country metadata must stay destination-level even when a country's
   // published catalog is currently dominated by one stream (e.g. Georgia is ~100%
@@ -152,20 +154,10 @@ export default async function CountryPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  // Countries are published continuously between deployments, and only a small
-  // subset is enumerated by generateStaticParams. Without a request boundary,
-  // every slug outside that subset is served the build-time fallback shell,
-  // which renders "not found" (this took the whole catalogue offline on
-  // 2026-09-09). connection() keeps the render per request while every
-  // database read below stays behind the long-lived "use cache" layer, so
-  // Neon is not queried per request.
-  await connection();
   const { slug } = await params;
   const { country, programRows: programs, structuredPrograms } = await getCountryPageData(slug);
 
-  if (!country) {
-    return <MissingPage />;
-  }
+  if (!country) notFound();
   const primaryProgram = programs[0];
   const curatedLandingPageHref = primaryProgram
     ? getLandingPageHref(primaryProgram.course.slug, country.slug)

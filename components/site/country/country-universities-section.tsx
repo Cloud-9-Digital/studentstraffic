@@ -90,7 +90,7 @@ function CountryUniversityCard({
         "group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-md"
       )}
     >
-      <Link href={href} className="absolute inset-0 z-[1]" aria-label={university.name} />
+      <Link prefetch={false} href={href} className="absolute inset-0 z-[1]" aria-label={university.name} />
 
       <div
         className="relative h-36 w-full shrink-0 overflow-hidden"

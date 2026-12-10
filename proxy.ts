@@ -103,6 +103,7 @@ export const config = {
      * to invoke this proxy or its backing rate limiter.
      *
      * Excluded public GET endpoints:
+     * - /api/health (process liveness probe)
      * - /api/finder
      * - /api/suggestions
      * - /api/india-mbbs-finder
@@ -111,6 +112,6 @@ export const config = {
      * - /api/mobile/v1/universities
      */
     "/dashboard/:path*",
-    "/api/((?!finder(?:/|$)|suggestions(?:/|$)|india-mbbs-finder(?:/|$)|courses-directory(?:/|$)|comparisons(?:/|$)|mobile/v1/universities(?:/|$)).*)",
+    "/api/((?!health$|finder(?:/|$)|suggestions(?:/|$)|india-mbbs-finder(?:/|$)|courses-directory(?:/|$)|comparisons(?:/|$)|mobile/v1/universities(?:/|$)).*)",
   ],
 };

@@ -34,7 +34,7 @@ export function CountryStudyFieldsSection({ countryName, countrySlug, fields }: 
               </div>
               <div className="grid gap-2">
                 {field.courses.map((course) => (
-                  <Link key={course.slug} href={`/universities?country=${countrySlug}&course=${course.slug}`} className="group flex items-center justify-between gap-4 rounded-xl bg-[#f7f7f3] px-4 py-3 transition-colors hover:bg-primary hover:text-white">
+                  <Link prefetch={false} key={course.slug} href={`/universities?country=${countrySlug}&course=${course.slug}`} className="group flex items-center justify-between gap-4 rounded-xl bg-[#f7f7f3] px-4 py-3 transition-colors hover:bg-primary hover:text-white">
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold">{course.shortName}</span>
                       <span className="mt-0.5 block text-xs text-muted-foreground group-hover:text-white/70">{formatProgramDuration(course.durationYears)} · Compare universities</span>

@@ -228,8 +228,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Country routes render per request and read country:<slug>-tagged
-    // caches, so a country publish only needs its own tags and path. The
+    // A country publish expires only its own data tags and rendered page. The
     // shared "catalog"/"countries" tags and the route pattern flush would
     // regenerate every country page against Neon at once.
     if (countrySlugs.size > 0) {

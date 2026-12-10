@@ -34,7 +34,7 @@ export function UniversityCard({
     <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-sm">
 
       {/* Full-card link — sits above card content (z-[1]) but below compare button (z-10) */}
-      <Link href={href} prefetch={compact ? false : undefined} className="absolute inset-0 z-[1]" aria-label={university.name} />
+      <Link href={href} prefetch={false} className="absolute inset-0 z-[1]" aria-label={university.name} />
 
       {/* Cover image ─────────────────────────────────────────────── */}
       <div

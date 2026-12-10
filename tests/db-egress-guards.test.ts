@@ -205,26 +205,21 @@ test("blog index metadata does not download every article body", async () => {
   assert.doesNotMatch(metadataReader, /content: blogPosts\.content/);
 });
 
-test("catalogue detail pages resolve slugs at request time behind cached data reads", async () => {
-  // Catalogue entities are published between deployments and only partly
-  // enumerated at build. Without a request boundary, unlisted slugs inherit
-  // the build fallback shell and render "not found" (2026-09-09 outage).
-  const pages = await Promise.all([
+test("catalogue detail pages resolve slugs published after build", async () => {
+  const [countryPage, coursePage, cityPage, blogPage] = await Promise.all([
     readProjectFile("app/countries/[slug]/page.tsx"),
     readProjectFile("app/courses/[slug]/page.tsx"),
     readProjectFile("app/cities/[slug]/page.tsx"),
     readProjectFile("app/blog/[slug]/page.tsx"),
   ]);
 
-  for (const source of pages) {
-    assert.match(source, /import \{ connection \} from "next\/server"/);
-    assert.match(source, /await connection\(\)/);
-  }
+  assert.match(countryPage, /export const ensureStatic = "navigation"/);
+  assert.match(countryPage, /if \(!country\) notFound\(\)/);
+  assert.match(countryPage, /"use cache"/);
+  assert.match(coursePage, /"use cache/);
 
-  // The boundary must not push database reads to per-request: every
-  // catalogue detail page keeps its data behind "use cache".
-  for (const source of pages.slice(0, 2)) {
-    assert.match(source, /"use cache/);
+  for (const source of [coursePage, cityPage, blogPage]) {
+    assert.match(source, /await connection\(\)/);
   }
 });
 
